@@ -730,6 +730,37 @@ const ContentCreationPage = () => {
     }
   };
 
+  // Handler para el botón de Texto (Aa) - Abre modal de entrada de texto
+  const handleTextMode = () => {
+    setShowTextInput(!showTextInput);
+    setShowMentionSelector(false); // Cerrar selector de menciones si está abierto
+  };
+
+  // Handler para el botón de Mención (@) - Abre selector de usuarios
+  const handleMentionMode = () => {
+    setShowMentionSelector(!showMentionSelector);
+    setShowTextInput(false); // Cerrar input de texto si está abierto
+  };
+
+  // Handler para seleccionar usuario desde el selector global de menciones
+  const handleGlobalMentionSelect = (user) => {
+    const exists = mentionedUsers.find(u => u.id === user.id);
+    
+    if (!exists) {
+      setMentionedUsers([...mentionedUsers, user]);
+      toast({
+        title: "Usuario mencionado",
+        description: `@${user.username} será notificado en esta publicación`,
+      });
+    }
+    setShowMentionSelector(false);
+  };
+
+  // Handler para remover mención global
+  const handleRemoveGlobalMention = (userId) => {
+    setMentionedUsers(mentionedUsers.filter(u => u.id !== userId));
+  };
+
   // Handle crop from preview (inline crop mode)
   const handleCropFromPreview = (slotIndex) => {
     const option = options[slotIndex];
