@@ -1397,25 +1397,174 @@ const ContentCreationPage = () => {
         </div>
       )}
 
-      {/* Botón "Siguiente" estilo "Tu historia" - Parte inferior */}
+      {/* Barra de herramientas inferior con botones Aa y @ - Estilo StoryEditPage */}
       {!previewMode && (
         <div className="absolute bottom-0 left-0 right-0 z-30 pb-6 px-4">
-          <div className="max-w-md mx-auto flex justify-end">
-            <button
-              onClick={handleCreate}
-              disabled={isCreating || options.filter(opt => opt && opt.media).length < 2}
-              className="flex items-center gap-2 bg-gray-900/80 hover:bg-gray-800/80 disabled:bg-gray-900/40 disabled:cursor-not-allowed backdrop-blur-sm rounded-full px-4 py-2 transition-all"
-            >
-              {/* Texto */}
-              <span className="text-white font-medium text-sm">
-                {isCreating ? 'Creando...' : 'Siguiente'}
-              </span>
-              
-              {/* Loading spinner */}
-              {isCreating && (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              )}
-            </button>
+          <div className="max-w-md mx-auto">
+            {/* Barra de herramientas con botones */}
+            <div className="flex items-center justify-between">
+              {/* Botones de herramientas a la izquierda */}
+              <div className="flex items-center gap-3">
+                {/* Botón Texto "Aa" */}
+                <button
+                  onClick={handleTextMode}
+                  className={`w-12 h-12 rounded-full backdrop-blur-sm hover:bg-black/70 flex items-center justify-center transition-all ${
+                    showTextInput ? 'bg-white' : 'bg-black/60'
+                  }`}
+                  title="Añadir texto"
+                >
+                  <span className={`font-bold text-xl ${showTextInput ? 'text-black' : 'text-white'}`}>Aa</span>
+                </button>
+
+                {/* Botón Mención "@" */}
+                <button
+                  onClick={handleMentionMode}
+                  className={`w-12 h-12 rounded-full backdrop-blur-sm hover:bg-black/70 flex items-center justify-center transition-all ${
+                    showMentionSelector ? 'bg-white' : 'bg-black/60'
+                  }`}
+                  title="Mencionar usuario"
+                >
+                  <AtSign className={`w-5 h-5 ${showMentionSelector ? 'text-black' : 'text-white'}`} />
+                </button>
+              </div>
+
+              {/* Botón Siguiente a la derecha */}
+              <button
+                onClick={handleCreate}
+                disabled={isCreating || options.filter(opt => opt && opt.media).length < 2}
+                className="flex items-center gap-2 bg-gray-900/80 hover:bg-gray-800/80 disabled:bg-gray-900/40 disabled:cursor-not-allowed backdrop-blur-sm rounded-full px-4 py-2 transition-all"
+              >
+                {/* Texto */}
+                <span className="text-white font-medium text-sm">
+                  {isCreating ? 'Creando...' : 'Siguiente'}
+                </span>
+                
+                {/* Loading spinner */}
+                {isCreating && (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de entrada de texto */}
+      {showTextInput && (
+        <div className="fixed inset-0 z-50 flex flex-col justify-end">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            onClick={() => setShowTextInput(false)}
+          />
+          
+          {/* Bottom Sheet Container */}
+          <div className="relative bg-zinc-900 rounded-t-3xl w-full max-h-[50vh] flex flex-col animate-slide-up">
+            {/* Handle Bar */}
+            <div className="flex justify-center pt-3 pb-2">
+              <div className="w-10 h-1 bg-zinc-600 rounded-full" />
+            </div>
+            
+            {/* Header */}
+            <div className="px-4 pb-3 flex items-center justify-between border-b border-zinc-800">
+              <h3 className="text-lg font-semibold text-white">Añadir texto</h3>
+              <button
+                onClick={() => setShowTextInput(false)}
+                className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            
+            {/* Content */}
+            <div className="p-4">
+              <textarea
+                value={descriptionText}
+                onChange={(e) => setDescriptionText(e.target.value)}
+                placeholder="Escribe una descripción para tu publicación..."
+                className="w-full h-32 bg-zinc-800 border border-zinc-700 rounded-xl p-3 text-white placeholder-zinc-500 resize-none focus:outline-none focus:border-zinc-500"
+                maxLength={500}
+              />
+              <div className="flex justify-between items-center mt-2">
+                <span className="text-zinc-500 text-sm">{descriptionText.length}/500</span>
+                <button
+                  onClick={() => {
+                    setShowTextInput(false);
+                    if (descriptionText.trim()) {
+                      toast({
+                        title: "Texto guardado",
+                        description: "Tu descripción se ha guardado",
+                      });
+                    }
+                  }}
+                  className="px-4 py-2 bg-white text-black rounded-full font-medium text-sm hover:bg-gray-200 transition-colors"
+                >
+                  Listo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de selector de menciones */}
+      {showMentionSelector && (
+        <div className="fixed inset-0 z-50 flex flex-col justify-end">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            onClick={() => setShowMentionSelector(false)}
+          />
+          
+          {/* Bottom Sheet Container */}
+          <div className="relative bg-zinc-900 rounded-t-3xl w-full max-h-[60vh] flex flex-col animate-slide-up">
+            {/* Handle Bar */}
+            <div className="flex justify-center pt-3 pb-2">
+              <div className="w-10 h-1 bg-zinc-600 rounded-full" />
+            </div>
+            
+            {/* Header */}
+            <div className="px-4 pb-3 flex items-center justify-between border-b border-zinc-800">
+              <h3 className="text-lg font-semibold text-white">Mencionar usuarios</h3>
+              <button
+                onClick={() => setShowMentionSelector(false)}
+                className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            
+            {/* Usuarios mencionados actualmente */}
+            {mentionedUsers.length > 0 && (
+              <div className="px-4 py-2 border-b border-zinc-800">
+                <p className="text-xs text-zinc-500 mb-2">Usuarios mencionados:</p>
+                <div className="flex flex-wrap gap-2">
+                  {mentionedUsers.map((user) => (
+                    <div 
+                      key={user.id}
+                      className="flex items-center gap-2 bg-zinc-800 rounded-full px-3 py-1"
+                    >
+                      <span className="text-white text-sm">@{user.username}</span>
+                      <button
+                        onClick={() => handleRemoveGlobalMention(user.id)}
+                        className="text-zinc-400 hover:text-white"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {/* Content - Selector de menciones */}
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4">
+              <UserMentionInput
+                placeholder="Escribe @ para buscar usuarios..."
+                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3 text-white placeholder-zinc-500"
+                onMentionSelect={handleGlobalMentionSelect}
+              />
+            </div>
           </div>
         </div>
       )}
