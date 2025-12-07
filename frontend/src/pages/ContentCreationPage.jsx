@@ -641,6 +641,12 @@ const ContentCreationPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [previewMode, setPreviewMode] = useState(false); // New state for fullscreen preview
   const [cropActiveSlot, setCropActiveSlot] = useState(null); // Which slot is in crop mode
+  
+  // Estados para Texto y Menciones (como en StoryEditPage)
+  const [showTextInput, setShowTextInput] = useState(false); // Modal de entrada de texto
+  const [showMentionSelector, setShowMentionSelector] = useState(false); // Modal de selector de menciones
+  const [descriptionText, setDescriptionText] = useState(''); // Texto de descripción para la publicación
+  const [mentionedUsers, setMentionedUsers] = useState([]); // Usuarios mencionados globalmente
 
   // Initialize with pre-selected audio if provided
   useEffect(() => {
